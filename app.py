@@ -89,7 +89,12 @@ if city:
     with st.spinner("Planning your perfect trip..."):
         trip = get_trip_data(city)
 
-    # Weather Banner
+    # ---------------- Weather Banner (SAFE VERSION) ----------------
+
+    weather = trip.get("weather", {})
+    temp = weather.get("temp", "N/A")
+    desc = weather.get("desc", "Weather not available")
+
     st.markdown('<div class="weather-card">', unsafe_allow_html=True)
 
     col1, col2, col3 = st.columns(3)
@@ -97,14 +102,14 @@ if city:
     with col1:
         st.metric(
             "🌤 Weather",
-            f"{trip['weather']['temp']}°C",
-            trip['weather']['desc']
+            f"{temp}°C",
+            desc
         )
 
     with col2:
         st.metric(
             "📅 Best Time",
-            trip["best_time"]
+            trip.get("best_time", "N/A")
         )
 
     with col3:
@@ -132,7 +137,7 @@ if city:
 
         st.header("🌍 Top Attractions")
 
-        attractions = trip["attractions"][:9]
+        attractions = trip.get("attractions", [])[:9]
 
         for i in range(0, len(attractions), 3):
 
@@ -149,7 +154,7 @@ if city:
                     img = get_place_image(place["name"])
 
                     if img:
-                       st.image(img, width="stretch")
+                        st.image(img, width="stretch")
                     else:
                         st.write("📍 Beautiful tourist destination")
 
@@ -158,7 +163,7 @@ if city:
         # Travel Distance
         st.header("🚗 Travel Distance")
 
-        if len(trip["attractions"]) > 1:
+        if len(trip.get("attractions", [])) > 1:
 
             for i in range(len(trip["attractions"]) - 1):
 
@@ -194,14 +199,16 @@ if city:
 
         st.header("🏨 Recommended Hotels")
 
-        if trip["hotels"]:
+        hotels = trip.get("hotels", [])
 
-            for hotel in trip["hotels"]:
+        if hotels:
+
+            for hotel in hotels:
 
                 st.markdown(
                     f"""
                     <div class="hotel-card">
-                     {hotel['name']}
+                     🏨 {hotel['name']}
                     </div>
                     """,
                     unsafe_allow_html=True
@@ -216,14 +223,16 @@ if city:
 
         st.header("💰 Budget Friendly Hotels")
 
-        if trip["budget"]:
+        budget_hotels = trip.get("budget", [])
 
-            for hotel in trip["budget"]:
+        if budget_hotels:
+
+            for hotel in budget_hotels:
 
                 st.markdown(
                     f"""
                     <div class="hotel-card">
-                     {hotel['name']}
+                     💰 {hotel['name']}
                     </div>
                     """,
                     unsafe_allow_html=True
@@ -238,7 +247,9 @@ if city:
 
         st.header("🗓 Travel Itinerary")
 
-        for day, places in trip["itinerary"].items():
+        itinerary = trip.get("itinerary", {})
+
+        for day, places in itinerary.items():
 
             with st.expander(day):
 
@@ -252,8 +263,8 @@ if city:
         st.header("🗺 Location Map")
 
         df = pd.DataFrame({
-            "lat": [trip["lat"]],
-            "lon": [trip["lon"]]
+            "lat": [trip.get("lat", 0)],
+            "lon": [trip.get("lon", 0)]
         })
 
         st.map(df)
